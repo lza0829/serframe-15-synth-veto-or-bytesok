@@ -14,6 +14,7 @@ COPY tb /app/tb
 COPY scripts /app/scripts
 COPY harness /app/harness
 COPY data/fixtures /app/data/fixtures
+COPY data/samples /app/data/samples
 COPY policies /app/policies
 COPY backend/app /app/app
 RUN mkdir -p /app/data/runs && chmod +x /app/scripts/*.sh

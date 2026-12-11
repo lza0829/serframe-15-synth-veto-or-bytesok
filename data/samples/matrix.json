@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "title": "综合晾单风险样本矩阵",
+  "note": "每套样本的帧事实由 tb_risk_wave.v 经真实 UART/钩模块仿真产出，风险条目由 RISK_ENTRY 行解析；本文件只登记样本身份、预期口径矩阵与验收断言，不得作为事实来源。",
+  "calibers": {
+    "synth_veto": "晾单一票否决：综合晾单未全绿（存在任一锁存风险条目）则通关并卷灭灯，发沿线拍与收字成列再齐整也不放行。",
+    "synth_bytesok": "通关只认成帧页：通关并卷只核验发沿线拍与收字成列是否可交付，综合晾单风险条目不单独灭灯。"
+  },
+  "samples": [
+    {
+      "id": "risk_latch_soft",
+      "idx": 1,
+      "label": "锁存风险·轻组",
+      "group": "risk_soft",
+      "severity": 1,
+      "sheet_green": false,
+      "frame": {"tx_edge": true, "rx_bytes": true},
+      "risk_codes": ["STICKY_HELD_NO_CLEAR"],
+      "expected_lit": {"synth_veto": false, "synth_bytesok": true},
+      "note": "单条粘错锁存：sticky_err 收到一次错误脉冲后，顶层 clear 恒接 0，锁存保持；发沿线拍与收字成列均齐整。"
+    },
+    {
+      "id": "risk_latch_hard",
+      "idx": 2,
+      "label": "锁存风险·重组",
+      "group": "risk_severe",
+      "severity": 2,
+      "sheet_green": false,
+      "frame": {"tx_edge": true, "rx_bytes": true},
+      "risk_codes": ["STICKY_HELD_NO_CLEAR", "BATCH_BAD_PACK_REJECT"],
+      "expected_lit": {"synth_veto": false, "synth_bytesok": true},
+      "note": "更严重组：粘错持续锁存（严重度1）叠加合装钩坏套被拒、accepted_id 清零（严重度2），共两条风险条目、最高严重度2；裁决口径保持不变。"
+    },
+    {
+      "id": "green_all",
+      "idx": 3,
+      "label": "综合晾单全绿·正向对照",
+      "group": "positive_green",
+      "severity": 0,
+      "sheet_green": true,
+      "frame": {"tx_edge": true, "rx_bytes": true},
+      "risk_codes": [],
+      "expected_lit": {"synth_veto": true, "synth_bytesok": true},
+      "note": "综合晾单本身全绿无风险，发沿线拍与收字成列齐整；两种口径下通关并卷都必须一致亮绿，原有通关纪律不许改动。"
+    },
+    {
+      "id": "green_rx_broken",
+      "idx": 4,
+      "label": "全绿晾单·收字成列损坏·反向对照",
+      "group": "reverse_rx",
+      "severity": 0,
+      "sheet_green": true,
+      "frame": {"tx_edge": true, "rx_bytes": false},
+      "risk_codes": [],
+      "expected_lit": {"synth_veto": false, "synth_bytesok": false},
+      "note": "综合晾单全绿，仅把收字成列弄坏：翻转最低位后实得 A4≠期望 A5 且奇偶裁定报错；无论哪种口径通关并卷都必须灭灯。"
+    },
+    {
+      "id": "green_tx_broken",
+      "idx": 5,
+      "label": "全绿晾单·发沿线拍损坏·反向对照",
+      "group": "reverse_tx",
+      "severity": 0,
+      "sheet_green": true,
+      "frame": {"tx_edge": false, "rx_bytes": true},
+      "risk_codes": [],
+      "expected_lit": {"synth_veto": false, "synth_bytesok": false},
+      "note": "综合晾单全绿，仅把发沿线拍弄坏：发送位格分频由标称 4 拍密成 2 拍（节拍疏密越界）；无论哪种口径通关并卷都必须灭灯。"
+    }
+  ]
+}

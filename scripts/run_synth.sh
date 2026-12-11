@@ -5,6 +5,15 @@ OUT="$ROOT/data/runs"
 mkdir -p "$OUT"
 cd "$ROOT"
 
+# 本机用户态解压的 yosys（无 root 安装时）及其私有依赖库
+for d in "$HOME/tools/yosys/usr/bin"; do
+  if [ -x "$d/yosys" ]; then PATH="$d:$PATH"; fi
+done
+if [ -d "$HOME/tools/yosys/usr/lib/x86_64-linux-gnu" ]; then
+  export LD_LIBRARY_PATH="$HOME/tools/yosys/usr/lib/x86_64-linux-gnu${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+fi
+export PATH
+
 RTL="rtl/baud_gen.v rtl/parity_unit.v rtl/uart_tx.v rtl/uart_rx.v rtl/break_watch.v rtl/mid_pulse.v rtl/sticky_err.v rtl/dual_lane.v rtl/batch_lane.v rtl/uart_top.v"
 
 yosys -Q -p "
